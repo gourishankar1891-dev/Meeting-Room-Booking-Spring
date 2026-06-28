@@ -6,14 +6,20 @@ function getToken() {
 
 async function request(path, options = {}) {
   const token = getToken();
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...options.headers
-    }
-  });
+  let response;
+
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options.headers
+      }
+    });
+  } catch (error) {
+    throw new Error(`Cannot reach API gateway at ${API_BASE_URL}. Start the backend services and check CORS.`);
+  }
 
   const payload = await response.json().catch(() => null);
 
